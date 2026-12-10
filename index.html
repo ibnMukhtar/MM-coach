@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="nl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MM — Gezondheid & Macro Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DM Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          },
+          colors: {
+            emerald: {
+              850: '#064e3b',
+              950: '#022c22'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body, input, button, select, textarea, summary {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    html.dark, html.dark body {
+      background-color: #000000;
+      color: #f5f5f5;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-black dark:text-neutral-100 transition-colors duration-200 pb-24">
+
+  <!-- TOP HEADER (SMARAGDGROEN) -->
+  <header class="sticky top-0 z-30 bg-emerald-900 text-white shadow-md">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-lg font-bold tracking-tight text-white">MM</span>
+        </div>
+        <p id="header-subtitle" class="text-xs text-emerald-200 mt-0.5">128,0 kg → 110,0 kg (25 nov 2027)</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Day Mode Toggle -->
+        <button type="button" id="btn-toggle-daymode" onclick="toggleDayMode()" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-600/60 flex items-center gap-1.5 transition cursor-pointer">
+          <span id="daymode-icon">☀️</span>
+          <span id="daymode-label">Normaal</span>
+        </button>
+
+        <!-- Dedicated Settings Button -->
+        <button type="button" id="btn-open-settings" onclick="openSettingsModal()" aria-label="Instellingen" class="px-2.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-600/60 text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
+          <span>⚙️</span>
+          <span>Instellingen</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="space-y-4">
+
+      <!-- REAL-TIME MACRO & SUGAR WARNING BANNER (DIABETES TYPE 2) -->
+      <div id="macro-warning-banner" class="hidden rounded-2xl p-4 shadow-md border transition-all">
+        <div class="flex items-start gap-2.5">
+          <span id="macro-warning-icon" class="text-xl mt-0.5">🚨</span>
+          <div class="flex-1">
+            <h3 id="macro-warning-title" class="text-sm font-extrabold">Let op: Macro- of Suikerlimiet Overschreden</h3>
+            <ul id="macro-warning-list" class="text-xs mt-1 space-y-1 list-disc pl-4"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOSKEE BADR FASTING CARD -->
+      <div id="fasting-banner" class="hidden rounded-2xl bg-gradient-to-br from-emerald-900 to-emerald-950 dark:from-neutral-950 dark:to-black text-white p-4 shadow-md border border-emerald-700/60 dark:border-emerald-800/70">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full">
+              🌙 Sunnah Vastendag (Ma/Do)
+            </span>
+            <h2 class="text-base font-bold mt-1.5">Gebedstijden Moskee Badr (Amsterdam)</h2>
+          </div>
+          <button type="button" onclick="openPrayerModal()" class="text-xs bg-emerald-800 hover:bg-emerald-700 dark:bg-neutral-900 dark:hover:bg-neutral-800 px-2.5 py-1 rounded-lg border border-emerald-600/50 dark:border-neutral-700 text-emerald-100 cursor-pointer">
+            ⚙️ Tijd
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mt-3">
+          <div class="bg-emerald-950/70 dark:bg-black rounded-xl p-2.5 border border-emerald-800 dark:border-neutral-800">
+            <div class="text-[11px] text-emerald-300">Fajr (Einde Suhoor)</div>
+            <div id="display-fajr" class="text-xl font-extrabold text-white mt-0.5">06:34</div>
+            <div class="text-[10px] text-emerald-400">Eet & drink vóór deze tijd</div>
+          </div>
+          <div class="bg-emerald-950/70 dark:bg-black rounded-xl p-2.5 border border-emerald-800 dark:border-neutral-800">
+            <div class="text-[11px] text-amber-300">Maghrib (Iftar)</div>
+            <div id="display-maghrib" class="text-xl font-extrabold text-amber-400 mt-0.5">16:31</div>
+            <div class="text-[10px] text-emerald-400">Verbreek vasten met water/dadel</div>
+          </div>
+        </div>
+
+        <div id="prayer-countdown" class="mt-2.5 text-xs bg-emerald-800/60 dark:bg-neutral-900 rounded-xl px-3 py-2 flex items-center justify-between border border-transparent dark:border-neutral-800">
+          <span class="text-emerald-200 dark:text-neutral-400">Status:</span>
+          <span id="prayer-countdown-text" class="font-bold text-amber-300">Aftellen naar Maghrib...</span>
+        </div>
+      </div>
+
+      <!-- GOAL SUMMARY CARD -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-medium text-slate-500 dark:text-neutral-400">Voortgang naar doel</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="dash-current-weight" class="text-2xl font-extrabold text-slate-900 dark:text-white">128,0 kg</span>
+              <span id="dash-target-badge" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-transparent dark:border-emerald-800/50">
+                Doel: 110,0 kg
+              </span>
+            </div>
+          </div>
+          <button type="button" onclick="switchTab('weight')" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-black px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-neutral-800 cursor-pointer">
+            ⚖️ BMI & Doelen
+          </button>
+        </div>
+
+        <div class="mt-3">
+          <div class="flex justify-between text-[11px] text-slate-500 dark:text-neutral-400 mb-1">
+            <span id="dash-start-label">Start: 128,0 kg (33%)</span>
+            <span id="dash-pct-label" class="font-bold text-emerald-700 dark:text-emerald-400">0% behaald</span>
+            <span id="dash-end-label">110,0 kg (22%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-neutral-900 rounded-full overflow-hidden">
+            <div id="dash-progress-bar" class="h-full bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="dash-pace-info" class="text-[11px] text-slate-500 dark:text-neutral-400 mt-1.5">
+            BMI nu: 35,1 · Richtlijn: -0,36 kg/week · 18,0 kg te gaan tot 25 nov 2027
+          </p>
+        </div>
+      </div>
+
+      <!-- DAILY MACROS & SUGAR CARD -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold">Dagelijkse Macro's & Suikerlimiet</h2>
+            <p id="macro-mode-desc" class="text-xs text-slate-500 dark:text-neutral-400">Diabetes type 2 & cholesterolvriendelijke doelen</p>
+          </div>
+          <button type="button" onclick="resetTodayLogs()" class="text-[11px] text-slate-400 dark:text-neutral-500 hover:text-rose-500 cursor-pointer">Reset dag</button>
+        </div>
+
+        <!-- Calories Bar -->
+        <div id="card-cal" class="p-3 rounded-xl bg-slate-50 dark:bg-black border border-slate-100 dark:border-neutral-800 mb-3 transition-colors">
+          <div class="flex justify-between items-baseline">
+            <span class="text-xs font-semibold text-slate-600 dark:text-neutral-300">Energie-inname</span>
+            <div class="text-sm font-extrabold">
+              <span id="cal-eaten" class="text-emerald-700 dark:text-emerald-400">0</span>
+              <span class="text-slate-400 dark:text-neutral-500 font-normal"> / <span id="cal-target">2550</span> kcal</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 dark:bg-neutral-900 rounded-full overflow-hidden mt-2">
+            <div id="cal-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-500 dark:text-neutral-400 mt-1.5">
+            <span id="cal-remaining">Nog 2.550 kcal over</span>
+            <span id="week-avg-cal">Weekgemiddelde doel: ~2.380 kcal/dag</span>
+          </div>
+        </div>
+
+        <!-- 4 Macro & Sugar Pillars -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- Protein -->
+          <div id="card-pro" class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-black border border-emerald-100 dark:border-neutral-800 transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">Eiwitten</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-500">Spierbehoud</span>
+            </div>
+            <div class="text-sm font-extrabold mt-0.5"><span id="pro-eaten">0</span><span class="text-[11px] font-normal text-slate-500 dark:text-neutral-400"> / <span id="pro-target">190</span>g</span></div>
+            <div class="w-full h-1.5 bg-emerald-200/70 dark:bg-neutral-900 rounded-full overflow-hidden mt-1.5">
+              <div id="pro-bar" class="h-full bg-emerald-600 rounded-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Sugars (Diabetes Type 2 Priority) -->
+          <div id="card-sugar" class="p-2.5 rounded-xl bg-rose-50/60 dark:bg-black border border-rose-200/70 dark:border-neutral-800 transition-colors">
+            <div class="flex items-center justify-between">
+              <span id="label-sugar-title" class="text-[11px] font-semibold text-rose-800 dark:text-rose-300">Suikers (Max)</span>
+              <span class="text-[10px] font-bold text-rose-600 dark:text-rose-400">Diabetes T2</span>
+            </div>
+            <div class="text-sm font-extrabold mt-0.5"><span id="sugar-eaten">0</span><span class="text-[11px] font-normal text-slate-500 dark:text-neutral-400"> / <span id="sugar-target">25</span>g</span></div>
+            <div class="w-full h-1.5 bg-rose-200/70 dark:bg-neutral-900 rounded-full overflow-hidden mt-1.5">
+              <div id="sugar-bar" class="h-full bg-rose-500 rounded-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Carbs -->
+          <div id="card-carb" class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-black border border-amber-100 dark:border-neutral-800 transition-colors">
+            <div class="flex items-center justify-between">
+              <span id="label-carb-title" class="text-[11px] font-semibold text-amber-800 dark:text-amber-300">Koolhydraten</span>
+              <span class="text-[10px] text-amber-700 dark:text-amber-500">Trage khd</span>
+            </div>
+            <div class="text-sm font-extrabold mt-0.5"><span id="carb-eaten">0</span><span class="text-[11px] font-normal text-slate-500 dark:text-neutral-400"> / <span id="carb-target">125</span>g</span></div>
+            <div class="w-full h-1.5 bg-amber-200/70 dark:bg-neutral-900 rounded-full overflow-hidden mt-1.5">
+              <div id="carb-bar" class="h-full bg-amber-500 rounded-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Fats -->
+          <div id="card-fat" class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-black border border-sky-100 dark:border-neutral-800 transition-colors">
+            <div class="flex items-center justify-between">
+              <span id="label-fat-title" class="text-[11px] font-semibold text-sky-800 dark:text-sky-300">Vetten</span>
+              <span class="text-[10px] text-sky-700 dark:text-sky-500">Cholesterol</span>
+            </div>
+            <div class="text-sm font-extrabold mt-0.5"><span id="fat-eaten">0</span><span class="text-[11px] font-normal text-slate-500 dark:text-neutral-400"> / <span id="fat-target">115</span>g</span></div>
+            <div class="w-full h-1.5 bg-sky-200/70 dark:bg-neutral-900 rounded-full overflow-hidden mt-1.5">
+              <div id="fat-bar" class="h-full bg-sky-500 rounded-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEDICATION & SUPPLEMENTS SAFETY CHECK -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">Medicatie & Supplementen</h2>
+            <p class="text-xs text-slate-500 dark:text-neutral-400">Houd 2 uur afstand tussen Minocycline & Magnesium/Zuivel</p>
+          </div>
+          <span class="text-lg">💊</span>
+        </div>
+
+        <div id="mino-timer-box" class="hidden rounded-xl p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/70">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-900 dark:text-amber-300">⏳ 2-Uurs Veiligheidsvenster Actief</span>
+            <span id="mino-countdown" class="text-sm font-mono font-extrabold text-amber-700 dark:text-amber-400">02:00:00</span>
+          </div>
+          <p id="mino-timer-reason" class="text-[11px] text-amber-800 dark:text-amber-200 mt-1">
+            Wacht tot deze timer op 00:00:00 staat voordat je Magnesium/zuivel (of Minocycline) neemt voor maximale opname.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-100 dark:border-neutral-800">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" id="chk-mino" onchange="toggleMed('mino')" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer" />
+              <div>
+                <label for="chk-mino" class="text-sm font-semibold cursor-pointer">Minocycline (1 pil)</label>
+                <p class="text-[11px] text-slate-500 dark:text-neutral-400">Neem met ruim water (geen zuivel/magnesium ±2u)</p>
+              </div>
+            </div>
+            <button type="button" onclick="triggerCalciumLock('Zuivel gegeten')" class="text-[11px] px-2 py-1 rounded-lg bg-slate-200/80 dark:bg-neutral-900 dark:border dark:border-neutral-700 text-slate-700 dark:text-neutral-200 font-medium cursor-pointer">
+              🥛 Zuivel op
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-100 dark:border-neutral-800">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" id="chk-mag" onchange="toggleMed('mag')" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer" />
+              <div>
+                <label for="chk-mag" class="text-sm font-semibold cursor-pointer">Magnesium (1 pil/dag)</label>
+                <p class="text-[11px] text-slate-500 dark:text-neutral-400">Min. 2 uur ná/vóór Minocycline (bijv. voor slapen)</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-transparent dark:border-amber-800/50">2u regel</span>
+          </div>
+
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-100 dark:border-neutral-800">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" id="chk-vitd" onchange="toggleMed('vitd')" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer" />
+              <div>
+                <label for="chk-vitd" class="text-sm font-semibold cursor-pointer">Vitamine D3 (1 pil/dag)</label>
+                <p class="text-[11px] text-slate-500 dark:text-neutral-400">Neem bij een maaltijd met olijfolie/eieren voor opname</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-transparent dark:border-emerald-800/50">Bij vetten</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TODAY'S LOGGED MEALS -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-base font-bold">Vandaag Gelogd</h2>
+          <button type="button" onclick="switchTab('scan')" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 cursor-pointer">+ Foodlog</button>
+        </div>
+        <div id="today-meal-list" class="space-y-2 text-sm">
+          <p class="text-xs text-slate-400 dark:text-neutral-500 italic py-2">Nog geen maaltijden gelogd vandaag. Open Foodlog of kies een recept.</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: GEWICHT, BMI & DOELEN ==================== -->
+    <section id="tab-weight" class="hidden space-y-4">
+
+      <!-- AUTOMATIC BMI CARD -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-medium text-slate-500 dark:text-neutral-400">Automatische BMI-berekening</span>
+            <div class="flex items-baseline gap-2.5 mt-0.5">
+              <span id="bmi-current-value" class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">35,1</span>
+              <span id="bmi-category-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-transparent dark:border-amber-800/50">
+                Obesitas klasse II
+              </span>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-slate-500 dark:text-neutral-400">BMI bij doel (<span id="bmi-target-kg-label">110,0 kg</span>)</div>
+            <div id="bmi-target-value" class="text-base font-extrabold text-slate-800 dark:text-neutral-200">30,1</div>
+          </div>
+        </div>
+        <p id="bmi-explanation" class="text-[11px] text-slate-500 dark:text-neutral-400 mt-2">
+          Berekend op basis van lengte en actueel gewicht. Combineer je BMI altijd met vetpercentage en buikomvang.
+        </p>
+      </div>
+
+      <!-- ADJUSTABLE GOALS & START MEASUREMENT CARD -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">Startmeting & Streefdoelen</h2>
+            <p class="text-xs text-slate-500 dark:text-neutral-400">Pas je startwaarden of einddoel aan; de hele app rekent direct mee.</p>
+          </div>
+          <button type="button" onclick="toggleGoalEditor()" id="btn-toggle-goal-editor" class="text-xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl transition cursor-pointer">
+            ✏️ Aanpassen
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mt-3">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-black border border-slate-100 dark:border-neutral-800">
+            <div class="text-[11px] text-slate-500 dark:text-neutral-400">Startmeting (<span id="goal-card-startdate">10 dec 2026</span>)</div>
+            <div id="goal-card-start" class="text-sm font-extrabold mt-0.5">128,0 kg · 33,0% vet</div>
+            <div id="goal-card-start-bmi" class="text-[11px] text-slate-500 dark:text-neutral-400 mt-0.5">Start-BMI: 35,1</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-black border border-emerald-100 dark:border-emerald-900/60">
+            <div class="text-[11px] text-emerald-800 dark:text-emerald-300">Einddoel (<span id="goal-card-enddate">25 nov 2027</span>)</div>
+            <div id="goal-card-target" class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200 mt-0.5">110,0 kg · 22,0% vet</div>
+            <div id="goal-card-target-bmi" class="text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5">Doel-BMI: 30,1</div>
+          </div>
+        </div>
+
+        <form id="goal-editor-form" onsubmit="saveGoalsAndStart(event)" class="hidden mt-4 pt-4 border-t border-slate-200 dark:border-neutral-800 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">1. Startmeting Aanpassen</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Startgewicht (kg)</label>
+              <input type="number" step="0.1" id="edit-start-weight" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Start vetpercentage (%)</label>
+              <input type="number" step="0.1" id="edit-start-bf" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Startdatum</label>
+              <input type="date" id="edit-start-date" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Lengte (cm)</label>
+              <input type="number" id="edit-height-cm" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+          </div>
+
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 pt-1">2. Jouw Nieuwe Doelen</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Streefgewicht (kg)</label>
+              <input type="number" step="0.1" id="edit-target-weight" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Streef vetpercentage (%)</label>
+              <input type="number" step="0.1" id="edit-target-bf" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Streefdatum</label>
+              <input type="date" id="edit-target-date" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-sm transition cursor-pointer">
+              💾 Opslaan & Plan Herberekenen
+            </button>
+            <button type="button" onclick="toggleGoalEditor()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-neutral-900 text-slate-700 dark:text-neutral-300 font-semibold text-sm cursor-pointer">
+              Annuleren
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- WEIGHT CHART CARD -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-base font-bold">Gewichtsgrafiek & Streeflijn</h2>
+            <p id="chart-timeframe-subtitle" class="text-xs text-slate-500 dark:text-neutral-400">Groene lijn = jouw metingen · Stippellijn = ideaal verloop (Altijd)</p>
+          </div>
+        </div>
+
+        <!-- Timeframe Selector Pills -->
+        <div id="chart-range-buttons" class="flex flex-wrap gap-1.5 mb-2.5">
+          <button type="button" data-range="all" onclick="setChartRange('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition bg-emerald-700 text-white shadow-sm cursor-pointer">Altijd</button>
+          <button type="button" data-range="1y" onclick="setChartRange('1y')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-slate-100 dark:bg-black text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800 hover:border-emerald-600/60 cursor-pointer">1 jaar</button>
+          <button type="button" data-range="9m" onclick="setChartRange('9m')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-slate-100 dark:bg-black text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800 hover:border-emerald-600/60 cursor-pointer">9 maanden</button>
+          <button type="button" data-range="6m" onclick="setChartRange('6m')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-slate-100 dark:bg-black text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800 hover:border-emerald-600/60 cursor-pointer">6 maanden</button>
+          <button type="button" data-range="3m" onclick="setChartRange('3m')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-slate-100 dark:bg-black text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800 hover:border-emerald-600/60 cursor-pointer">3 maanden</button>
+          <button type="button" data-range="1m" onclick="setChartRange('1m')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-slate-100 dark:bg-black text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800 hover:border-emerald-600/60 cursor-pointer">1 maand</button>
+          <button type="button" data-range="1w" onclick="setChartRange('1w')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-slate-100 dark:bg-black text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800 hover:border-emerald-600/60 cursor-pointer">1 week</button>
+        </div>
+
+        <div class="w-full overflow-hidden rounded-xl bg-slate-50 dark:bg-black border border-slate-100 dark:border-neutral-800 p-2">
+          <svg id="weight-chart-svg" viewBox="0 0 360 190" class="w-full h-48"></svg>
+        </div>
+        <div id="chart-recomp-note" class="mt-2.5 text-[11px] text-slate-500 dark:text-neutral-400 bg-slate-50 dark:bg-black border border-transparent dark:border-neutral-800 p-2.5 rounded-xl"></div>
+      </div>
+
+      <!-- LOG NEW WEIGH-IN -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <h2 class="text-base font-bold mb-3">Nieuwe Meting Toevoegen</h2>
+        <form onsubmit="addWeightEntry(event)" class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Datum</label>
+            <input type="date" id="w-date" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Gewicht (kg)</label>
+            <input type="number" step="0.1" id="w-kg" placeholder="bijv. 127.4" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Vetpercentage (%)</label>
+            <input type="number" step="0.1" id="w-bf" placeholder="bijv. 32.7" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Buikomvang (cm)</label>
+            <input type="number" step="0.5" id="w-waist" placeholder="optioneel" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+          </div>
+          <button type="submit" class="col-span-2 mt-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-sm transition cursor-pointer">
+            + Meting Opslaan (BMI wordt automatisch berekend)
+          </button>
+        </form>
+      </div>
+
+      <!-- HISTORY LIST WITH BMI PER ENTRY -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <h2 class="text-base font-bold mb-2">Meetgeschiedenis & BMI</h2>
+        <div id="weight-history-list" class="divide-y divide-slate-100 dark:divide-neutral-900 text-sm"></div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 3: SPORTEN (KRACHT & 5X WANDELEN) ==================== -->
+    <section id="tab-sport" class="hidden space-y-4">
+
+      <!-- WEEKLY WALKING GOAL (5X PER WEEK) -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-transparent dark:border-emerald-800/50">
+              🚶 Wandeldoel · 5x per week
+            </span>
+            <h2 class="text-base font-bold mt-1.5">Wekelijkse Wandelingen</h2>
+            <p class="text-xs text-slate-500 dark:text-neutral-400">Vink je 5 wandelingen per week af (ideaal na maaltijden voor bloedsuiker & vetverbranding).</p>
+          </div>
+          <div class="text-right">
+            <div id="walk-counter-badge" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-400">0 / 5</div>
+            <div class="text-[10px] text-slate-500 dark:text-neutral-400">deze week</div>
+          </div>
+        </div>
+
+        <div id="walk-days-grid" class="grid grid-cols-5 gap-2 mt-3"></div>
+      </div>
+
+      <!-- SPORT REMINDERS & SAMSUNG HEALTH NOTE -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">Sportherinneringen & Samsung Health</h2>
+            <p class="text-xs text-slate-500 dark:text-neutral-400">Herinneringen voor wandelen en krachttraining</p>
+          </div>
+          <span class="text-lg">🏋️</span>
+        </div>
+
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-100 dark:border-neutral-800">
+          <div>
+            <div class="text-xs font-bold">Herinnering wandelen & sporten</div>
+            <div class="text-[11px] text-slate-500 dark:text-neutral-400">Dagelijkse melding + browsernotificatie indien toegestaan</div>
+          </div>
+          <input type="checkbox" id="chk-sport-reminder" onchange="toggleSportReminder()" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer" />
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-black border border-emerald-200/70 dark:border-emerald-900/50 text-xs text-slate-700 dark:text-neutral-300 space-y-1">
+          <div class="font-bold text-emerald-800 dark:text-emerald-400">📱 Koppeling met Samsung Health</div>
+          <p>
+            Een losse web-app kan niet rechtstreeks in de achtergrond met de Samsung Health-app verbinden. Log hier je 5 wandelingen en krachttrainingen, en check in Samsung Health onder <strong>Instellingen → Gegevens delen / Health Connect</strong> of je stappen en wandelsessies goed worden bijgehouden.
+          </p>
+        </div>
+      </div>
+
+      <!-- LOG WORKOUT OR WALK SESSION -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <h2 class="text-base font-bold mb-3">Sessie Loggen</h2>
+        <form onsubmit="addWorkoutSession(event)" class="grid grid-cols-2 gap-2.5">
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium mb-1">Type activiteit</label>
+            <select id="sp-type" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm">
+              <option value="Wandeling">🚶 Wandeling (5x/week doel)</option>
+              <option value="Krachttraining">🏋️ Krachttraining</option>
+              <option value="Stevig wandelen na Iftar/diner">🌙 Wandeling na maaltijd (bloedsuiker)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium mb-1">Duur (minuten)</label>
+            <input type="number" id="sp-mins" value="35" min="5" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium mb-1">Notitie / Stappen (opt.)</label>
+            <input type="text" id="sp-note" placeholder="bijv. 4.200 stappen" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+          </div>
+          <button type="submit" class="col-span-2 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-sm transition cursor-pointer">
+            + Activiteit Opslaan
+          </button>
+        </form>
+
+        <div id="sport-sessions-list" class="mt-3 divide-y divide-slate-100 dark:divide-neutral-900 text-xs"></div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 4: FOODLOG (SCAN & LOG) ==================== -->
+    <section id="tab-scan" class="hidden space-y-4">
+
+      <div class="rounded-2xl bg-gradient-to-br from-emerald-900 to-emerald-950 dark:from-neutral-950 dark:to-black text-white p-4 shadow-md border border-emerald-700/60 dark:border-neutral-800">
+        <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full">
+          AI Voedingsanalyse · Foodlog
+        </span>
+        <h2 class="text-base font-bold mt-1.5">Scan Etiket of Maaltijd</h2>
+        <p class="text-xs text-emerald-200 dark:text-neutral-400 mt-0.5">
+          AI leest calorieën, macro's én suikers uit en waarschuwt direct bij diabetes type 2 of hoog cholesterol.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 mt-3">
+          <label for="camera-file-input" class="cursor-pointer py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs text-center flex items-center justify-center gap-1.5 transition">
+            <span>📷 Maak Foto</span>
+          </label>
+          <input id="camera-file-input" type="file" accept="image/*" capture="environment" onchange="handleImageScan(event, 'camera')" class="hidden" />
+
+          <label for="gallery-file-input" class="cursor-pointer py-2.5 px-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-white font-semibold text-xs text-center flex items-center justify-center gap-1.5 border border-emerald-600/60 dark:border-neutral-700 transition">
+            <span>🖼️ Kies uit Galerij</span>
+          </label>
+          <input id="gallery-file-input" type="file" accept="image/*" onchange="handleImageScan(event, 'gallery')" class="hidden" />
+        </div>
+
+        <div id="scan-result-box" class="hidden mt-3 p-3 rounded-xl bg-emerald-950/90 dark:bg-black border border-emerald-700/70 dark:border-neutral-800 space-y-2">
+          <div class="flex items-center gap-3">
+            <img id="scan-preview-img" src="" alt="Scan" class="w-14 h-14 rounded-lg object-cover border border-emerald-700 dark:border-neutral-700 hidden" />
+            <div>
+              <div id="scan-status-title" class="text-xs font-bold text-amber-300">Analyseren...</div>
+              <div id="scan-health-verdict" class="text-[11px] text-emerald-200 dark:text-neutral-300 mt-0.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANUAL / SCANNED MACRO & SUGAR ENTRY FORM -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <h2 class="text-base font-bold mb-3">Foodlog — Maaltijd of Product Toevoegen</h2>
+        <form onsubmit="logCustomFood(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Naam product / maaltijd</label>
+            <input type="text" id="food-name" placeholder="bijv. Werklunch: 3 eieren, kipfilet & volkorenbrood" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Portie / Factor</label>
+              <input type="number" step="0.1" id="food-portion" value="1" oninput="checkLiveFormWarning()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 dark:text-neutral-300 mb-1">Energie per 1 portie (kcal)</label>
+              <input type="number" id="food-kcal" placeholder="0" required oninput="checkLiveFormWarning()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-emerald-700 dark:text-emerald-400 mb-1">Eiwitten (g)</label>
+              <input type="number" step="0.1" id="food-pro" placeholder="0" required oninput="checkLiveFormWarning()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-rose-700 dark:text-rose-400 mb-1">Waarvan Suikers (g)</label>
+              <input type="number" step="0.1" id="food-sugar" placeholder="0" value="0" required oninput="checkLiveFormWarning()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-rose-200 dark:border-rose-900/60 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-amber-700 dark:text-amber-400 mb-1">Koolhydraten totaal (g)</label>
+              <input type="number" step="0.1" id="food-carb" placeholder="0" required oninput="checkLiveFormWarning()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-sky-700 dark:text-sky-400 mb-1">Vetten (g)</label>
+              <input type="number" step="0.1" id="food-fat" placeholder="0" required oninput="checkLiveFormWarning()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+            </div>
+          </div>
+
+          <!-- LIVE FORM OVER-LIMIT PREVIEW WARNING -->
+          <div id="food-form-warning" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800 text-xs text-rose-900 dark:text-rose-200">
+            <div class="font-extrabold flex items-center gap-1.5">⚠️ Let op met deze invoer (Diabetes Type 2 / Macro-limiet):</div>
+            <ul id="food-form-warning-list" class="list-disc pl-4 mt-1 space-y-0.5"></ul>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-neutral-300 pt-1 cursor-pointer">
+            <input type="checkbox" id="food-has-dairy" class="w-4 h-4 accent-amber-500 rounded" />
+            <span>Bevat zuivel/calcium (start 2-uurs Minocycline timer)</span>
+          </label>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-sm transition cursor-pointer">
+            + Toevoegen aan Foodlog
+          </button>
+        </form>
+      </div>
+
+      <!-- QUICK PRESETS -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <h3 class="text-sm font-bold mb-2">Snelle Vaste Maaltijden</h3>
+        <div class="space-y-2">
+          <button type="button" onclick="quickLogMeal('Werklunch: 2 volkorenbrood, 3 eieren, kipfilet, hummus & tomaat', 680, 52, 42, 31, 4, false)" class="w-full text-left p-2.5 rounded-xl bg-slate-50 dark:bg-black hover:bg-emerald-50 dark:hover:bg-neutral-900 border border-slate-200 dark:border-neutral-800 flex justify-between items-center transition cursor-pointer">
+            <div>
+              <div class="text-xs font-bold">🏢 Standaard Werklunch (Di/Wo/Vr)</div>
+              <div class="text-[11px] text-slate-500 dark:text-neutral-400">680 kcal · 52g eiwit · 42g khd (4g suiker) · 31g vet</div>
+            </div>
+            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">+ Log</span>
+          </button>
+
+          <button type="button" onclick="quickLogMeal('Ontbijt: 350g Magere Kwark, 30g havermout, zaden & rood fruit', 480, 42, 34, 15, 11, true)" class="w-full text-left p-2.5 rounded-xl bg-slate-50 dark:bg-black hover:bg-emerald-50 dark:hover:bg-neutral-900 border border-slate-200 dark:border-neutral-800 flex justify-between items-center transition cursor-pointer">
+            <div>
+              <div class="text-xs font-bold">🥣 Kwark-Havermout Ontbijt (Zuivel)</div>
+              <div class="text-[11px] text-slate-500 dark:text-neutral-400">480 kcal · 42g eiwit · 34g khd (11g suiker) · 15g vet</div>
+            </div>
+            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">+ Log</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 5: RECEPTEN & €40 BUDGET ==================== -->
+    <section id="tab-recipes" class="hidden space-y-4">
+
+      <!-- AI CHEF GENERATOR -->
+      <div class="rounded-2xl bg-gradient-to-br from-emerald-900 to-emerald-950 dark:from-neutral-950 dark:to-black text-white p-4 shadow-md border border-emerald-700/60 dark:border-neutral-800">
+        <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full">
+          ✨ AI Chef op Maat
+        </span>
+        <h2 class="text-base font-bold mt-1.5">Genereer een nieuw recept</h2>
+        <p class="text-xs text-emerald-200 dark:text-neutral-400 mt-0.5">
+          Eiwitrijk, budgetvriendelijk, diabetes- & cholesterolvriendelijk (zonder courgette/aubergine).
+        </p>
+
+        <div class="flex flex-wrap gap-1.5 mt-3">
+          <button type="button" onclick="setRecipePrompt('Kip mealprep voor 4 dagen')" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-800/90 dark:bg-neutral-900 hover:bg-emerald-700 border border-emerald-600/60 dark:border-neutral-700 cursor-pointer">🍗 Kip mealprep</button>
+          <button type="button" onclick="setRecipePrompt('Vis / Omega-3 met sardines of witvis')" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-800/90 dark:bg-neutral-900 hover:bg-emerald-700 border border-emerald-600/60 dark:border-neutral-700 cursor-pointer">🐟 Vis / Omega-3</button>
+          <button type="button" onclick="setRecipePrompt('Suhoor maaltijd zuivelvrij met eieren')" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-800/90 dark:bg-neutral-900 hover:bg-emerald-700 border border-emerald-600/60 dark:border-neutral-700 cursor-pointer">🌅 Suhoor (zuivelvrij)</button>
+          <button type="button" onclick="setRecipePrompt('Snelle maaltijd klaar in 15 minuten')" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-800/90 dark:bg-neutral-900 hover:bg-emerald-700 border border-emerald-600/60 dark:border-neutral-700 cursor-pointer">⚡ Snel (15 min)</button>
+        </div>
+
+        <div class="flex gap-2 mt-3">
+          <input type="text" id="ai-recipe-prompt" placeholder="Bijv. Maaltijd voor 4 dagen met sepia..." class="flex-1 px-3 py-2 rounded-xl bg-emerald-950/90 dark:bg-black border border-emerald-700 dark:border-neutral-800 text-xs text-white placeholder-emerald-400 dark:placeholder-neutral-500 focus:outline-none focus:border-amber-400" />
+          <button type="button" id="btn-gen-recipe" onclick="generateNewRecipe()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs whitespace-nowrap transition cursor-pointer">
+            ✨ Genereer
+          </button>
+        </div>
+
+        <div id="ai-recipe-feedback" class="hidden mt-2.5 text-xs bg-emerald-950/80 dark:bg-black border border-emerald-700/70 dark:border-neutral-800 rounded-xl p-2.5 text-emerald-100"></div>
+      </div>
+
+      <!-- RECIPE LIST -->
+      <div id="recipes-container" class="space-y-3"></div>
+
+      <!-- €40 SHOPPING LIST -->
+      <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">Zondag Mealprep (€40 Budget)</h2>
+            <p class="text-xs text-slate-500 dark:text-neutral-400">Lidl / Aldi / Slager</p>
+          </div>
+          <div id="shop-total-badge" class="text-base font-extrabold text-emerald-700 dark:text-emerald-400">€ 40,00</div>
+        </div>
+        <div id="shopping-list-container" class="mt-3 space-y-2"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- SETTINGS & REMINDERS MODAL -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-neutral-950 rounded-2xl max-w-md w-full p-4 border border-slate-200 dark:border-neutral-800 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-neutral-800 pb-2.5">
+        <h3 class="text-base font-bold">⚙️ Instellingen & Herinneringen</h3>
+        <button type="button" onclick="closeSettingsModal()" class="text-sm font-bold text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <!-- Theme Switcher inside Settings -->
+      <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-black border border-transparent dark:border-neutral-800">
+        <div>
+          <div class="text-xs font-bold">Weergave (OLED Zwart / Licht)</div>
+          <div class="text-[11px] text-slate-500 dark:text-neutral-400">Pas het kleurthema van de app aan</div>
+        </div>
+        <button type="button" onclick="toggleTheme(); updateSettingsUI();" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+          <span id="modal-theme-label">☀️ Licht thema</span>
+        </button>
+      </div>
+
+      <!-- Gemini API Key for Live Internet AI -->
+      <div class="p-3 rounded-xl bg-slate-50 dark:bg-black border border-transparent dark:border-neutral-800 space-y-2">
+        <div>
+          <div class="text-xs font-bold">🌐 Gemini API-sleutel (AI Scanner & Recepten)</div>
+          <div class="text-[11px] text-slate-500 dark:text-neutral-400">Optioneel voor gebruik buiten deze omgeving (wordt lokaal opgeslagen).</div>
+        </div>
+        <div class="flex gap-2">
+          <input type="password" id="input-gemini-key" placeholder="AIzaSy..." class="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 text-xs" />
+          <button type="button" onclick="saveGeminiApiKey()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer">
+            Bewaar
+          </button>
+        </div>
+      </div>
+
+      <!-- Reminders Manager -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">🔔 Herinneringen Beheren</div>
+          <button type="button" onclick="requestBrowserNotifications()" class="text-[11px] underline text-amber-600 dark:text-amber-400 cursor-pointer">
+            Activeer telefoonmeldingen
+          </button>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-transparent dark:border-neutral-800 cursor-pointer">
+            <div>
+              <div class="font-bold">🚶 5x per week wandelen & sporten</div>
+              <div class="text-[11px] text-slate-500 dark:text-neutral-400">Herinnering om te wandelen & krachttraining te doen</div>
+            </div>
+            <input type="checkbox" id="rem-sport" onchange="saveReminderSettings()" class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-transparent dark:border-neutral-800 cursor-pointer">
+            <div>
+              <div class="font-bold">💊 Minocycline & 2u Zuivel/Magnesium-check</div>
+              <div class="text-[11px] text-slate-500 dark:text-neutral-400">Waarschuwing om 2 uur afstand te houden van calcium/magnesium</div>
+            </div>
+            <input type="checkbox" id="rem-meds" onchange="saveReminderSettings()" class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-transparent dark:border-neutral-800 cursor-pointer">
+            <div>
+              <div class="font-bold">🌙 Sunnah Vasten (Ma/Do) Suhoor & Iftar</div>
+              <div class="text-[11px] text-slate-500 dark:text-neutral-400">Herinnering aan Fajr- en Maghrib-tijden (Moskee Badr)</div>
+            </div>
+            <input type="checkbox" id="rem-fasting" onchange="saveReminderSettings()" class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-transparent dark:border-neutral-800 cursor-pointer">
+            <div>
+              <div class="font-bold">🥗 Zondag Mealprep (€40 budget)</div>
+              <div class="text-[11px] text-slate-500 dark:text-neutral-400">Herinnering om maaltijden voor de week voor te bereiden</div>
+            </div>
+            <input type="checkbox" id="rem-mealprep" onchange="saveReminderSettings()" class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+        </div>
+
+        <div id="reminder-status-banner" class="hidden text-[11px] p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800"></div>
+      </div>
+
+      <button type="button" onclick="closeSettingsModal()" class="w-full py-2.5 rounded-xl bg-slate-800 dark:bg-neutral-900 hover:bg-slate-700 text-white font-bold text-xs border border-transparent dark:border-neutral-800 cursor-pointer">
+        Sluiten
+      </button>
+    </div>
+  </div>
+
+  <!-- PRAYER TIMES MODAL (MOSKEE BADR AMSTERDAM) -->
+  <div id="prayer-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-neutral-950 rounded-2xl max-w-sm w-full p-4 border border-slate-200 dark:border-neutral-800 space-y-3">
+      <h3 class="text-base font-bold">Gebedstijden Moskee Badr</h3>
+      <p class="text-xs text-slate-500 dark:text-neutral-400">Stel de exacte Fajr- en Maghrib-tijd van vandaag in volgens het rooster van Moskee Badr (Amsterdam).</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-medium mb-1">Fajr (Suhoor stop)</label>
+          <input type="time" id="input-fajr" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Maghrib (Iftar)</label>
+          <input type="time" id="input-maghrib" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-black border border-slate-200 dark:border-neutral-800 text-sm" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="savePrayerTimes()" class="flex-1 py-2 rounded-xl bg-emerald-700 text-white font-bold text-xs cursor-pointer">Opslaan</button>
+        <button type="button" onclick="closePrayerModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-neutral-900 text-xs font-semibold cursor-pointer">Sluiten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION (OLED BLACK IN DARK MODE) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-black/95 backdrop-blur border-t border-slate-200 dark:border-neutral-800">
+    <div class="max-w-lg mx-auto grid grid-cols-5 text-[11px] font-semibold">
+      <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="py-2.5 flex flex-col items-center gap-0.5 text-emerald-700 dark:text-emerald-400 cursor-pointer">
+        <span class="text-base">📊</span><span>Vandaag</span>
+      </button>
+      <button type="button" onclick="switchTab('weight')" id="nav-weight" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-neutral-400 cursor-pointer">
+        <span class="text-base">⚖️</span><span>Gewicht</span>
+      </button>
+      <button type="button" onclick="switchTab('sport')" id="nav-sport" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-neutral-400 cursor-pointer">
+        <span class="text-base">🏃</span><span>Sporten</span>
+      </button>
+      <button type="button" onclick="switchTab('scan')" id="nav-scan" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-neutral-400 cursor-pointer">
+        <span class="text-base">🍽️</span><span>Foodlog</span>
+      </button>
+      <button type="button" onclick="switchTab('recipes')" id="nav-recipes" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-neutral-400 cursor-pointer">
+        <span class="text-base">🍲</span><span>Recepten</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const HOST_API_KEY = "";
+    const STORAGE_KEY = "mm_health_coach_v7";
+
+    const defaultProfile = {
+      heightCm: 191,
+      age: 30,
+      workoutsPerWeek: 3,
+      weeklyWalkTarget: 5,
+      startDate: "2026-12-10",
+      startWeight: 128.0,
+      startBf: 33.0,
+      targetDate: "2027-11-25",
+      targetWeight: 110.0,
+      targetBf: 22.0
+    };
+
+    const defaultRecipes = [
+      {
+        id: "r1",
+        title: "Mediterraanse Kip-Linzen-Spinazieschotel",
+        tag: "Mealprep · 3 porties",
+        kcal: 440, pro: 52, carb: 24, fat: 12, sugar: 4, dairy: false,
+        ingredients: ["600g kipfilet", "300g groene linzen (uitgelekt)", "300g bladspinazie", "150g cherrytomaten", "1 rode ui & 3 tenen knoflook", "1,5 el olijfolie, komijn, gerookt paprikapoeder, oregano & citroenrasp"],
+        steps: "Kruid de kipblokjes en bak 7 min in olijfolie. Fruit ui en knoflook, voeg cherrytomaten en linzen toe. Laat spinazie slinken en maak af met citroenrasp en -sap."
+      },
+      {
+        id: "r2",
+        title: "Knapperige Sardines met Knoflookolie & Tomaat",
+        tag: "Omega-3 · 1 portie",
+        kcal: 360, pro: 25, carb: 9, fat: 23, sugar: 3, dairy: false,
+        ingredients: ["1 blikje sardines (110g uitgelekt)", "150g sperziebonen of broccoli", "100g cherrytomaten", "1 teen knoflook in plakjes", "2 tl extra vierge olijfolie, tijm, chili & citroensap"],
+        steps: "Roerbak groenten met knoflook en tijm in olijfolie. Verwarm de uitgelekte sardines 2 min zachtjes mee en besprenkel met citroensap."
+      },
+      {
+        id: "r3",
+        title: "Suhoor-Shakshuka met 4 Eieren & Komijn",
+        tag: "Suhoor · Zuivelvrij",
+        kcal: 410, pro: 27, carb: 15, fat: 26, sugar: 6, dairy: false,
+        ingredients: ["4 grote eieren", "150g rode paprika in blokjes", "½ ui & 1 teen knoflook", "150g tomatenblokjes (0g toegevoegde suiker)", "1 tl olijfolie, komijn, paprikapoeder & koriander"],
+        steps: "Fruit ui, paprika en knoflook. Voeg specerijen en tomaten toe en pruttel 7 min. Maak 4 kuiltjes, breek de eieren erin en pocheer 6 min met deksel."
+      }
+    ];
+
+    const defaultShopping = [
+      { id: "s1", name: "1,5 kg kipfilet (slager / aanbieding)", price: 11.50, checked: false },
+      { id: "s2", name: "3 blikjes sardines in olijfolie/water", price: 3.60, checked: false },
+      { id: "s3", name: "30 eieren (3 doosjes à 10)", price: 6.50, checked: false },
+      { id: "s4", name: "4 bekers magere kwark (2 kg totaal)", price: 4.40, checked: false },
+      { id: "s5", name: "2,5 kg groenten (broccoli, spinazie, sperziebonen, paprika, ui)", price: 5.50, checked: false },
+      { id: "s6", name: "500g diepvries rood fruit + 1 kg appels", price: 3.50, checked: false },
+      { id: "s7", name: "1 blik groene linzen + 1 blik kikkererwten", price: 2.00, checked: false },
+      { id: "s8", name: "500g havermout + 1 heel volkorenbrood (voor Suhoor)", price: 2.40, checked: false },
+      { id: "s9", name: "Olijfolie, kruiden & pompoenpitten/lijnzaad", price: 0.60, checked: false }
+    ];
+
+    function createInitialState() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const dayOfWeek = new Date().getDay();
+      const autoFasting = (dayOfWeek === 1 || dayOfWeek === 4);
+
+      return {
+        darkMode: true,
+        geminiApiKey: "",
+        date: todayStr,
+        isFasting: autoFasting,
+        profile: { ...defaultProfile },
+        prayerTimes: { fajr: "06:34", maghrib: "16:31" },
+        reminders: { sport: true, meds: true, fasting: true, mealprep: true },
+        meds: { mino: false, mag: false, vitd: false },
+        lockUntil: null,
+        lockReason: "",
+        logs: [],
+        walks: [false, false, false, false, false],
+        sessions: [],
+        weights: [
+          { date: defaultProfile.startDate, kg: defaultProfile.startWeight, bf: defaultProfile.startBf, waist: 122 }
+        ],
+        recipes: defaultRecipes,
+        shopping: defaultShopping
+      };
+    }
+
+    function loadState() {
+      const fresh = createInitialState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fresh;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return fresh;
+
+        if (parsed.date !== fresh.date) {
+          parsed.date = fresh.date;
+          parsed.isFasting = fresh.isFasting;
+          parsed.logs = [];
+          parsed.meds = { mino: false, mag: false, vitd: false };
+          parsed.lockUntil = null;
+        }
+
+        return {
+          ...fresh,
+          ...parsed,
+          darkMode: typeof parsed.darkMode === "boolean" ? parsed.darkMode : true,
+          profile: { ...defaultProfile, ...(parsed.profile || {}) },
+          prayerTimes: { ...fresh.prayerTimes, ...(parsed.prayerTimes || {}) },
+          reminders: { ...fresh.reminders, ...(parsed.reminders || {}) },
+          meds: { ...fresh.meds, ...(parsed.meds || {}) },
+          logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+          walks: Array.isArray(parsed.walks) && parsed.walks.length === 5 ? parsed.walks : [false, false, false, false, false],
+          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+          weights: Array.isArray(parsed.weights) && parsed.weights.length ? parsed.weights : fresh.weights,
+          recipes: Array.isArray(parsed.recipes) && parsed.recipes.length ? parsed.recipes : fresh.recipes,
+          shopping: Array.isArray(parsed.shopping) && parsed.shopping.length ? parsed.shopping : fresh.shopping
+        };
+      } catch (e) {
+        return fresh;
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getActiveApiKey() {
+      const customKey = state && state.geminiApiKey ? state.geminiApiKey.trim() : "";
+      return customKey || HOST_API_KEY;
+    }
+
+    // ==================== BMI & DYNAMIC TARGETS ====================
+    function calcBMI(kg, heightCm) {
+      const hM = Math.max(1.0, (heightCm || 191) / 100);
+      return kg / (hM * hM);
+    }
+
+    function getBMICategory(bmi) {
+      if (bmi < 18.5) return "Ondergewicht";
+      if (bmi < 25) return "Gezond gewicht";
+      if (bmi < 30) return "Overgewicht";
+      if (bmi < 35) return "Obesitas klasse I";
+      if (bmi < 40) return "Obesitas klasse II";
+      return "Obesitas klasse III";
+    }
+
+    function calculateDynamicTargets() {
+      const p = state.profile;
+      const latestW = state.weights.length ? state.weights[state.weights.length - 1].kg : p.startWeight;
+      const latestBf = state.weights.length && state.weights[state.weights.length - 1].bf ? state.weights[state.weights.length - 1].bf : p.startBf;
+
+      const ffm = latestW * (1 - (latestBf / 100));
+      const bmr = (10 * latestW) + (6.25 * p.heightCm) - (5 * p.age) + 5;
+      const activityFactor = 1.32 + (p.workoutsPerWeek * 0.035) + (state.walks.filter(Boolean).length * 0.01);
+      const tdee = bmr * activityFactor;
+
+      const now = new Date();
+      const targetD = new Date(p.targetDate);
+      const weeksLeft = Math.max(1, (targetD - now) / (1000 * 60 * 60 * 24 * 7));
+      const kgToLose = latestW - p.targetWeight;
+
+      const rawWeeklyLoss = kgToLose / weeksLeft;
+      const safeWeeklyLoss = Math.max(-0.25, Math.min(0.85, rawWeeklyLoss));
+      const dailyDeficit = (safeWeeklyLoss * 7700) / 7;
+
+      const avgDailyKcal = Math.round(Math.max(1650, Math.min(3400, tdee - dailyDeficit)));
+      const normalKcal = Math.round((avgDailyKcal * 7) / (5 + 2 * 0.77));
+      const fastingKcal = Math.round(normalKcal * 0.77);
+
+      const normalPro = Math.round(Math.max(160, Math.min(220, ffm * 2.2)));
+      const fastingPro = Math.round(normalPro * 0.94);
+
+      const normalCarb = Math.round((normalKcal * 0.20) / 4);
+      const fastingCarb = Math.round((fastingKcal * 0.19) / 4);
+
+      const normalFat = Math.round(Math.max(55, (normalKcal - (normalPro * 4) - (normalCarb * 4)) / 9));
+      const fastingFat = Math.round(Math.max(45, (fastingKcal - (fastingPro * 4) - (fastingCarb * 4)) / 9));
+
+      const normalSugar = 25;
+      const fastingSugar = 20;
+
+      return {
+        latestW,
+        latestBf,
+        bmi: calcBMI(latestW, p.heightCm),
+        targetBmi: calcBMI(p.targetWeight, p.heightCm),
+        startBmi: calcBMI(p.startWeight, p.heightCm),
+        ffm: ffm.toFixed(1),
+        kgToLose: kgToLose.toFixed(1),
+        weeklyLoss: rawWeeklyLoss.toFixed(2),
+        avgDailyKcal,
+        normal: { kcal: normalKcal, pro: normalPro, carb: normalCarb, fat: normalFat, sugar: normalSugar },
+        fasting: { kcal: fastingKcal, pro: fastingPro, carb: fastingCarb, fat: fastingFat, sugar: fastingSugar }
+      };
+    }
+
+    // ==================== THEME, NAVIGATION & MODALS ====================
+    function applyTheme() {
+      const root = document.documentElement;
+      if (state.darkMode) {
+        root.classList.add("dark");
+        root.style.colorScheme = "dark";
+      } else {
+        root.classList.remove("dark");
+        root.style.colorScheme = "light";
+      }
+      updateSettingsUI();
+    }
+
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyTheme();
+      renderWeightChart(false);
+    }
+
+    function openSettingsModal() {
+      document.getElementById("input-gemini-key").value = state.geminiApiKey || "";
+      document.getElementById("rem-sport").checked = Boolean(state.reminders.sport);
+      document.getElementById("rem-meds").checked = Boolean(state.reminders.meds);
+      document.getElementById("rem-fasting").checked = Boolean(state.reminders.fasting);
+      document.getElementById("rem-mealprep").checked = Boolean(state.reminders.mealprep);
+      updateSettingsUI();
+      document.getElementById("settings-modal").classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settings-modal").classList.add("hidden");
+    }
+
+    function saveGeminiApiKey() {
+      state.geminiApiKey = document.getElementById("input-gemini-key").value.trim();
+      saveState();
+      const banner = document.getElementById("reminder-status-banner");
+      banner.classList.remove("hidden");
+      banner.textContent = state.geminiApiKey
+        ? "✅ Gemini API-sleutel opgeslagen voor live AI-verbinding."
+        : "API-sleutel gewist; standaard omgevingsverbinding wordt gebruikt.";
+    }
+
+    function updateSettingsUI() {
+      const btnLbl = document.getElementById("modal-theme-label");
+      if (btnLbl) {
+        btnLbl.textContent = state.darkMode ? "☀️ Licht thema" : "🖤 OLED Zwart";
+      }
+    }
+
+    function saveReminderSettings() {
+      state.reminders = {
+        sport: document.getElementById("rem-sport").checked,
+        meds: document.getElementById("rem-meds").checked,
+        fasting: document.getElementById("rem-fasting").checked,
+        mealprep: document.getElementById("rem-mealprep").checked
+      };
+      saveState();
+      const banner = document.getElementById("reminder-status-banner");
+      banner.classList.remove("hidden");
+      banner.textContent = "✅ Herinneringsvoorkeuren opgeslagen.";
+    }
+
+    async function requestBrowserNotifications() {
+      const banner = document.getElementById("reminder-status-banner");
+      banner.classList.remove("hidden");
+      if (!("Notification" in window)) {
+        banner.textContent = "Deze browser ondersteunt geen systeemmeldingen; gebruik de timers en herinneringen in de app.";
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          new Notification("MM", { body: "Meldingen ingeschakeld voor wandelen, sporten, vasten & medicatie." });
+          banner.textContent = "✅ Telefoon-/browsermeldingen zijn ingeschakeld!";
+        } else {
+          banner.textContent = "Meldingstoestemming niet verleend; herinneringen blijven zichtbaar in de app.";
+        }
+      } catch (e) {
+        banner.textContent = "Meldingen kunnen in deze weergave via de app-timers worden gevolgd.";
+      }
+    }
+
+    function toggleDayMode() {
+      state.isFasting = !state.isFasting;
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tabName) {
+      ["dashboard", "weight", "sport", "scan", "recipes"].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.toggle("hidden", t !== tabName);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) {
+          if (t === tabName) {
+            navBtn.classList.add("text-emerald-700", "dark:text-emerald-400");
+            navBtn.classList.remove("text-slate-500", "dark:text-neutral-400");
+          } else {
+            navBtn.classList.remove("text-emerald-700", "dark:text-emerald-400");
+            navBtn.classList.add("text-slate-500", "dark:text-neutral-400");
+          }
+        }
+      });
+      if (tabName === "weight") renderWeightChart(false);
+    }
+
+    // ==================== GOALS & START MEASUREMENT ====================
+    function toggleGoalEditor() {
+      const form = document.getElementById("goal-editor-form");
+      if (form.classList.contains("hidden")) {
+        const p = state.profile;
+        document.getElementById("edit-start-weight").value = p.startWeight;
+        document.getElementById("edit-start-bf").value = p.startBf;
+        document.getElementById("edit-start-date").value = p.startDate;
+        document.getElementById("edit-height-cm").value = p.heightCm;
+        document.getElementById("edit-target-weight").value = p.targetWeight;
+        document.getElementById("edit-target-bf").value = p.targetBf;
+        document.getElementById("edit-target-date").value = p.targetDate;
+      }
+      form.classList.toggle("hidden");
+    }
+
+    function saveGoalsAndStart(e) {
+      e.preventDefault();
+      const newStartW = parseFloat(document.getElementById("edit-start-weight").value);
+      const newStartBf = parseFloat(document.getElementById("edit-start-bf").value);
+      const newStartDate = document.getElementById("edit-start-date").value;
+      const newHeight = parseInt(document.getElementById("edit-height-cm").value, 10) || 191;
+      const newTargetW = parseFloat(document.getElementById("edit-target-weight").value);
+      const newTargetBf = parseFloat(document.getElementById("edit-target-bf").value);
+      const newTargetDate = document.getElementById("edit-target-date").value;
+
+      state.profile = {
+        ...state.profile,
+        startWeight: newStartW,
+        startBf: newStartBf,
+        startDate: newStartDate,
+        heightCm: newHeight,
+        targetWeight: newTargetW,
+        targetBf: newTargetBf,
+        targetDate: newTargetDate
+      };
+
+      if (state.weights.length === 0) {
+        state.weights.push({ date: newStartDate, kg: newStartW, bf: newStartBf });
+      } else {
+        state.weights.sort((a, b) => a.date.localeCompare(b.date));
+        state.weights[0] = { ...state.weights[0], date: newStartDate, kg: newStartW, bf: newStartBf };
+      }
+
+      saveState();
+      document.getElementById("goal-editor-form").classList.add("hidden");
+      renderAll();
+    }
+
+    // ==================== PRAYER TIMES & TIMERS ====================
+    function openPrayerModal() {
+      document.getElementById("input-fajr").value = state.prayerTimes.fajr;
+      document.getElementById("input-maghrib").value = state.prayerTimes.maghrib;
+      document.getElementById("prayer-modal").classList.remove("hidden");
+    }
+    function closePrayerModal() {
+      document.getElementById("prayer-modal").classList.add("hidden");
+    }
+    function savePrayerTimes() {
+      state.prayerTimes.fajr = document.getElementById("input-fajr").value || "06:34";
+      state.prayerTimes.maghrib = document.getElementById("input-maghrib").value || "16:31";
+      saveState();
+      closePrayerModal();
+      renderAll();
+    }
+
+    function updateTimers() {
+      const timerBox = document.getElementById("mino-timer-box");
+      if (state.lockUntil && state.lockUntil > Date.now() && state.reminders.meds) {
+        timerBox.classList.remove("hidden");
+        const diff = Math.max(0, state.lockUntil - Date.now());
+        const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+        document.getElementById("mino-countdown").textContent = `${h}:${m}:${s}`;
+        document.getElementById("mino-timer-reason").textContent = state.lockReason;
+      } else {
+        timerBox.classList.add("hidden");
+      }
+
+      if (state.isFasting) {
+        const now = new Date();
+        const [fh, fm] = state.prayerTimes.fajr.split(":").map(Number);
+        const [mh, mm] = state.prayerTimes.maghrib.split(":").map(Number);
+        const fajrDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), fh, fm, 0);
+        const maghribDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), mh, mm, 0);
+        const cdText = document.getElementById("prayer-countdown-text");
+
+        if (now < fajrDate) {
+          const mins = Math.round((fajrDate - now) / 60000);
+          cdText.textContent = `Nog ${Math.floor(mins/60)}u ${mins%60}m voor Suhoor (Fajr)`;
+        } else if (now < maghribDate) {
+          const mins = Math.round((maghribDate - now) / 60000);
+          cdText.textContent = `Nog ${Math.floor(mins/60)}u ${mins%60}m tot Iftar (Maghrib)`;
+        } else {
+          cdText.textContent = `Maghrib geweest — Eet smakelijk (Iftar)!`;
+        }
+      }
+    }
+
+    function triggerCalciumLock(reasonText) {
+      state.lockUntil = Date.now() + 2 * 60 * 60 * 1000;
+      state.lockReason = reasonText + " — houd minimaal 2 uur afstand tot Minocycline.";
+      saveState();
+      updateTimers();
+    }
+
+    function toggleMed(type) {
+      const checked = document.getElementById(`chk-${type}`).checked;
+      state.meds[type] = checked;
+      if (checked && type === "mino") {
+        triggerCalciumLock("Minocycline ingenomen (geen magnesium/zuivel)");
+      } else if (checked && type === "mag") {
+        triggerCalciumLock("Magnesium ingenomen (bindt aan Minocycline)");
+      }
+      saveState();
+      renderAll();
+    }
+
+    // ==================== SPORT & 5X WALKING ====================
+    function toggleWalkSlot(idx) {
+      state.walks[idx] = !state.walks[idx];
+      saveState();
+      renderAll();
+    }
+
+    function toggleSportReminder() {
+      state.reminders.sport = document.getElementById("chk-sport-reminder").checked;
+      saveState();
+    }
+
+    function addWorkoutSession(e) {
+      e.preventDefault();
+      const type = document.getElementById("sp-type").value;
+      const mins = parseInt(document.getElementById("sp-mins").value, 10) || 30;
+      const note = document.getElementById("sp-note").value.trim();
+
+      state.sessions.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString("nl-NL", { day: "numeric", month: "short" }),
+        type,
+        mins,
+        note
+      });
+
+      if (type.toLowerCase().includes("wandel")) {
+        const nextIdx = state.walks.findIndex(v => !v);
+        if (nextIdx >= 0) state.walks[nextIdx] = true;
+      }
+
+      saveState();
+      document.getElementById("sp-note").value = "";
+      renderAll();
+    }
+
+    // ==================== FOODLOG, SUGAR & MACRO WARNINGS ====================
+    function getTodayTotals() {
+      return state.logs.reduce((acc, item) => ({
+        kcal: acc.kcal + (item.kcal || 0),
+        pro: acc.pro + (item.pro || 0),
+        carb: acc.carb + (item.carb || 0),
+        fat: acc.fat + (item.fat || 0),
+        sugar: acc.sugar + (item.sugar || 0)
+      }), { kcal: 0, pro: 0, carb: 0, fat: 0, sugar: 0 });
+    }
+
+    function checkLiveFormWarning() {
+      const calc = calculateDynamicTargets();
+      const targets = state.isFasting ? calc.fasting : calc.normal;
+      const eaten = getTodayTotals();
+
+      const factor = parseFloat(document.getElementById("food-portion").value) || 1;
+      const addKcal = (parseFloat(document.getElementById("food-kcal").value) || 0) * factor;
+      const addSugar = (parseFloat(document.getElementById("food-sugar").value) || 0) * factor;
+      const addCarb = (parseFloat(document.getElementById("food-carb").value) || 0) * factor;
+      const addFat = (parseFloat(document.getElementById("food-fat").value) || 0) * factor;
+
+      const warnBox = document.getElementById("food-form-warning");
+      const warnList = document.getElementById("food-form-warning-list");
+      const msgs = [];
+
+      if (addSugar >= 10) {
+        msgs.push(`Dit product alleen bevat al ${addSugar.toFixed(1)}g suiker — risico op bloedsuikerpiek bij diabetes type 2.`);
+      }
+      if ((eaten.sugar + addSugar) > targets.sugar) {
+        msgs.push(`Je dagtotaal suiker komt uit op ${(eaten.sugar + addSugar).toFixed(1)}g (limiet: ${targets.sugar}g).`);
+      }
+      if ((eaten.carb + addCarb) > targets.carb) {
+        msgs.push(`Je overschrijdt je koolhydratendoel (${Math.round(eaten.carb + addCarb)}g / ${targets.carb}g).`);
+      }
+      if ((eaten.kcal + addKcal) > targets.kcal) {
+        msgs.push(`Je overschrijdt je caloriebudget (${Math.round(eaten.kcal + addKcal)} / ${targets.kcal} kcal).`);
+      }
+      if ((eaten.fat + addFat) > targets.fat) {
+        msgs.push(`Je overschrijdt je vetlimiet (${Math.round(eaten.fat + addFat)}g / ${targets.fat}g).`);
+      }
+
+      if (msgs.length > 0) {
+        warnBox.classList.remove("hidden");
+        warnList.innerHTML = msgs.map(m => `<li>${m}</li>`).join("");
+      } else {
+        warnBox.classList.add("hidden");
+      }
+    }
+
+    function logCustomFood(e) {
+      e.preventDefault();
+      const name = document.getElementById("food-name").value.trim();
+      const factor = parseFloat(document.getElementById("food-portion").value) || 1;
+      const kcal = Math.round((parseFloat(document.getElementById("food-kcal").value) || 0) * factor);
+      const pro = Math.round((parseFloat(document.getElementById("food-pro").value) || 0) * factor * 10) / 10;
+      const sugar = Math.round((parseFloat(document.getElementById("food-sugar").value) || 0) * factor * 10) / 10;
+      const carb = Math.round((parseFloat(document.getElementById("food-carb").value) || 0) * factor * 10) / 10;
+      const fat = Math.round((parseFloat(document.getElementById("food-fat").value) || 0) * factor * 10) / 10;
+      const hasDairy = document.getElementById("food-has-dairy").checked;
+
+      state.logs.push({ id: Date.now(), name: factor !== 1 ? `${name} (${factor}x)` : name, kcal, pro, carb, fat, sugar });
+      if (hasDairy) triggerCalciumLock(`Zuivel in "${name}"`);
+
+      saveState();
+      e.target.reset();
+      document.getElementById("food-portion").value = "1";
+      document.getElementById("food-sugar").value = "0";
+      document.getElementById("food-form-warning").classList.add("hidden");
+      switchTab("dashboard");
+      renderAll();
+    }
+
+    function quickLogMeal(name, kcal, pro, carb, fat, sugar, hasDairy) {
+      state.logs.push({ id: Date.now(), name, kcal, pro, carb, fat, sugar: sugar || 0 });
+      if (hasDairy) triggerCalciumLock(`Zuivel in "${name}"`);
+      saveState();
+      switchTab("dashboard");
+      renderAll();
+    }
+
+    function removeLog(id) {
+      state.logs = state.logs.filter(item => item.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function resetTodayLogs() {
+      state.logs = [];
+      saveState();
+      renderAll();
+    }
+
+    async function handleImageScan(event, sourceType) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const box = document.getElementById("scan-result-box");
+      const imgEl = document.getElementById("scan-preview-img");
+      const titleEl = document.getElementById("scan-status-title");
+      const verdictEl = document.getElementById("scan-health-verdict");
+
+      box.classList.remove("hidden");
+      titleEl.textContent = sourceType === "camera" ? "📷 Foto ontvangen — AI leest etiket uit..." : "🖼️ Afbeelding ontvangen — AI leest etiket uit...";
+      verdictEl.textContent = "Voedingswaarden en suikers worden uitgelezen...";
+
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        const dataUrl = e.target.result;
+        imgEl.src = dataUrl;
+        imgEl.classList.remove("hidden");
+
+        try {
+          const base64Data = dataUrl.split(",")[1];
+          const mimeType = file.type || "image/jpeg";
+          const prompt = `Analyseer dit voedingsetiket of gerecht voor iemand met diabetes type 2, hoog cholesterol en minocycline-gebruik. Geef UITSLUITEND een geldig JSON-object terug zonder markdown: {"name": string, "kcal": number, "pro": number, "carb": number, "sugar": number, "fat": number, "hasDairy": boolean, "verdict": string (kort Nederlands advies over suikerpiek en verzadigd vet)}.`;
+
+          const activeKey = getActiveApiKey();
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType, data: base64Data } }
+                ]
+              }]
+            })
+          });
+
+          const data = await response.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const match = rawText.match(/\{[\s\S]*\}/);
+          if (!match) throw new Error("Geen JSON");
+
+          const parsed = JSON.parse(match[0]);
+          document.getElementById("food-name").value = parsed.name || "Gescand product";
+          document.getElementById("food-kcal").value = Math.round(parsed.kcal || 0);
+          document.getElementById("food-pro").value = parsed.pro || 0;
+          document.getElementById("food-carb").value = parsed.carb || 0;
+          document.getElementById("food-sugar").value = parsed.sugar || 0;
+          document.getElementById("food-fat").value = parsed.fat || 0;
+          document.getElementById("food-has-dairy").checked = Boolean(parsed.hasDairy);
+
+          titleEl.textContent = `✅ Uitgelezen: ${parsed.name}`;
+          verdictEl.textContent = parsed.verdict || "Controleer de portiegrootte en klik op Toevoegen.";
+          checkLiveFormWarning();
+        } catch (err) {
+          titleEl.textContent = "📝 Handmatige controle klaar";
+          verdictEl.textContent = "Vul de waarden (inclusief suikers) hieronder in en klik op Toevoegen.";
+        }
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    // ==================== AI RECIPE GENERATOR ====================
+    function setRecipePrompt(text) {
+      document.getElementById("ai-recipe-prompt").value = text;
+    }
+
+    function buildSmartFallbackRecipe(userInput) {
+      const q = (userInput || "").toLowerCase();
+      const portionsMatch = q.match(/(\d+)\s*(dagen|porties|personen)/);
+      const portions = portionsMatch ? Math.min(6, Math.max(1, parseInt(portionsMatch[1], 10))) : 3;
+
+      if (q.includes("sepia") || q.includes("inktvis") || q.includes("zeekat")) {
+        return {
+          id: "ai_" + Date.now(),
+          title: `Mediterraanse Sepia-Stoof met Paprika & Spinazie (${portions} porties)`,
+          tag: `AI Mealprep · ${portions} porties`,
+          kcal: 355, pro: 39, carb: 10, fat: 14, sugar: 4, dairy: false,
+          ingredients: [
+            `${portions * 200}g blokjes sepia (ontdooid en goed drooggedept)`,
+            `${portions * 100}g bloemkoolrijst`,
+            `${portions * 110}g bladspinazie`,
+            `2 rode paprika's in blokjes & 1 blik tomatenblokjes (0g suiker)`,
+            `2 uien, 3 tenen knoflook, 3 el extra vierge olijfolie, komijn, gerookt paprikapoeder & citroen`
+          ],
+          steps: "Fruit ui, knoflook en specerijen in olijfolie. Voeg paprika en tomaten toe. Leg de drooggedepte sepia erbij en stoof 25-30 min zachtjes met deksel tot hij boterzacht is. Roer spinazie erdoor en serveer met gebakken bloemkoolrijst."
+        };
+      }
+      return {
+        id: "ai_" + Date.now(),
+        title: `Kipfilet Tajine met Sperziebonen & Paprika (${portions} porties)`,
+        tag: `AI Mealprep · ${portions} porties`,
+        kcal: 425, pro: 50, carb: 13, fat: 18, sugar: 4, dairy: false,
+        ingredients: [
+          `${portions * 200}g kipfilet in blokjes`,
+          `${portions * 150}g sperziebonen`,
+          `2 rode paprika's, 1 ui & 3 tenen knoflook`,
+          `2 el extra vierge olijfolie, kruiden, gemberpoeder, kurkuma & verse koriander`
+        ],
+        steps: "Bak de gekruide kip rondom aan in olijfolie. Voeg ui, knoflook, paprika, sperziebonen en een scheutje water toe. Laat 20 min zachtjes stoven met deksel en maak af met verse koriander."
+      };
+    }
+
+    async function generateNewRecipe() {
+      const inputEl = document.getElementById("ai-recipe-prompt");
+      const fbEl = document.getElementById("ai-recipe-feedback");
+      const btnEl = document.getElementById("btn-gen-recipe");
+      const userPrompt = inputEl.value.trim() || "Eiwitrijke kip mealprep voor 3 dagen";
+
+      btnEl.disabled = true;
+      btnEl.textContent = "⏳ Bezig...";
+      fbEl.classList.remove("hidden");
+      fbEl.textContent = "AI Chef stelt een eiwitrijk, budgetvriendelijk, diabetes- en cholesterolvriendelijk recept samen...";
+
+      let newRecipe = null;
+      try {
+        const sysPrompt = `Bedenk een budgetvriendelijk, eiwitrijk mealprep-recept voor iemand met diabetes type 2 en hoog cholesterol. VERBODEN: courgette, aubergine, toegevoegde suikers. Wens: "${userPrompt}". Geef UITSLUITEND geldig JSON terug: {"title": string, "tag": string, "kcal": number, "pro": number, "carb": number, "sugar": number, "fat": number, "dairy": boolean, "ingredients": [string], "steps": string}.`;
+
+        const activeKey = getActiveApiKey();
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: sysPrompt }] }] })
+        });
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const match = rawText.match(/\{[\s\S]*\}/);
+        if (match) {
+          const p = JSON.parse(match[0]);
+          newRecipe = {
+            id: "ai_" + Date.now(),
+            title: p.title,
+            tag: p.tag || "AI Recept",
+            kcal: Math.round(p.kcal || 420),
+            pro: Math.round(p.pro || 42),
+            carb: Math.round(p.carb || 14),
+            sugar: Math.round(p.sugar || 4),
+            fat: Math.round(p.fat || 18),
+            dairy: Boolean(p.dairy),
+            ingredients: Array.isArray(p.ingredients) ? p.ingredients : [],
+            steps: p.steps || ""
+          };
+        }
+      } catch (e) {}
+
+      if (!newRecipe) newRecipe = buildSmartFallbackRecipe(userPrompt);
+      state.recipes.unshift(newRecipe);
+      saveState();
+      renderRecipes();
+
+      btnEl.disabled = false;
+      btnEl.textContent = "✨ Genereer";
+      inputEl.value = "";
+      fbEl.textContent = `✅ "${newRecipe.title}" toegevoegd bovenaan je receptenlijst!`;
+    }
+
+    // ==================== WEIGHT TRACKER & CHART ====================
+    let chartRange = "all";
+    let chartAnimFrame = null;
+    let prevChartSnapshot = null;
+
+    const rangeLabels = {
+      all: "Altijd (volledig traject)",
+      "1y": "1 jaar",
+      "9m": "9 maanden",
+      "6m": "6 maanden",
+      "3m": "3 maanden",
+      "1m": "1 maand",
+      "1w": "1 week"
+    };
+
+    function setChartRange(range) {
+      chartRange = range;
+      document.querySelectorAll("#chart-range-buttons button").forEach(btn => {
+        const active = btn.getAttribute("data-range") === range;
+        if (active) {
+          btn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold transition bg-emerald-700 text-white shadow-sm cursor-pointer";
+        } else {
+          btn.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-slate-100 dark:bg-black text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800 hover:border-emerald-600/60 cursor-pointer";
+        }
+      });
+      const sub = document.getElementById("chart-timeframe-subtitle");
+      if (sub) {
+        sub.textContent = `Groene lijn = jouw metingen · Stippellijn = ideaal verloop (${rangeLabels[range] || range})`;
+      }
+      renderWeightChart(true);
+    }
+
+    function getRangeWindowTs(p, allData) {
+      const startAllTs = new Date(p.startDate).getTime();
+      const endAllTs = Math.max(startAllTs + 86400000, new Date(p.targetDate).getTime());
+      if (chartRange === "all") {
+        return { winStart: startAllTs, winEnd: endAllTs };
+      }
+
+      const daysMap = { "1y": 365, "9m": 274, "6m": 183, "3m": 91, "1m": 30, "1w": 7 };
+      const spanMs = (daysMap[chartRange] || 365) * 86400000;
+      const latestDataTs = allData.length ? new Date(allData[allData.length - 1].date).getTime() : startAllTs;
+      const anchorTs = Math.max(startAllTs, latestDataTs);
+      const winStart = anchorTs;
+      const winEnd = Math.min(endAllTs, winStart + spanMs);
+      return { winStart, winEnd: Math.max(winStart + 86400000, winEnd) };
+    }
+
+    function addWeightEntry(e) {
+      e.preventDefault();
+      const date = document.getElementById("w-date").value;
+      const kg = parseFloat(document.getElementById("w-kg").value);
+      const bf = parseFloat(document.getElementById("w-bf").value) || null;
+      const waist = parseFloat(document.getElementById("w-waist").value) || null;
+
+      const existingIdx = state.weights.findIndex(w => w.date === date);
+      if (existingIdx >= 0) {
+        state.weights[existingIdx] = { date, kg, bf, waist };
+      } else {
+        state.weights.push({ date, kg, bf, waist });
+      }
+      state.weights.sort((a, b) => a.date.localeCompare(b.date));
+
+      saveState();
+      e.target.reset();
+      document.getElementById("w-date").value = new Date().toISOString().slice(0, 10);
+      renderAll();
+    }
+
+    function renderWeightChart(animate = false) {
+      const svg = document.getElementById("weight-chart-svg");
+      if (!svg) return;
+      const p = state.profile;
+      const rawData = state.weights.length ? state.weights : [{ date: p.startDate, kg: p.startWeight }];
+
+      const startAllTs = new Date(p.startDate).getTime();
+      const endAllTs = Math.max(startAllTs + 86400000, new Date(p.targetDate).getTime());
+      const { winStart, winEnd } = getRangeWindowTs(p, rawData);
+
+      const getIdealKgAt = (ts) => {
+        const ratio = Math.max(0, Math.min(1, (ts - startAllTs) / (endAllTs - startAllTs)));
+        return p.startWeight + (p.targetWeight - p.startWeight) * ratio;
+      };
+
+      const targetStartKg = getIdealKgAt(winStart);
+      const targetEndKg = getIdealKgAt(winEnd);
+
+      let visiblePoints = rawData.filter(d => {
+        const t = new Date(d.date).getTime();
+        return t >= winStart && t <= winEnd;
+      });
+      const priorPoints = rawData.filter(d => new Date(d.date).getTime() < winStart);
+      if (priorPoints.length > 0 && visiblePoints.length > 0) {
+        visiblePoints = [priorPoints[priorPoints.length - 1], ...visiblePoints];
+      } else if (visiblePoints.length === 0 && rawData.length > 0) {
+        visiblePoints = [rawData[rawData.length - 1]];
+      }
+
+      const relevantKgs = [
+        ...visiblePoints.map(d => d.kg),
+        targetStartKg,
+        targetEndKg
+      ];
+      const maxKg = Math.ceil(Math.max(...relevantKgs) + 1.5);
+      const minKg = Math.floor(Math.min(...relevantKgs) - 1.5);
+
+      const padL = 38, padR = 14, padT = 16, padB = 26;
+      const w = 360 - padL - padR;
+      const h = 190 - padT - padB;
+
+      const xScale = (ts) => {
+        const ratio = Math.max(0, Math.min(1, (ts - winStart) / Math.max(1, winEnd - winStart)));
+        return padL + ratio * w;
+      };
+      const yScale = (kg) => {
+        const ratio = (kg - minKg) / Math.max(1, maxKg - minKg);
+        return padT + h - (ratio * h);
+      };
+
+      const nextSnapshot = {
+        minKg,
+        maxKg,
+        tX1: padL,
+        tY1: yScale(targetStartKg),
+        tX2: 360 - padR,
+        tY2: yScale(targetEndKg),
+        points: visiblePoints.map(pt => ({
+          x: xScale(new Date(pt.date).getTime()),
+          y: yScale(pt.kg),
+          kg: pt.kg
+        })),
+        startLabel: formatShortDate(new Date(winStart).toISOString().slice(0, 10)),
+        endLabel: formatShortDate(new Date(winEnd).toISOString().slice(0, 10))
+      };
+
+      const drawFrame = (snap, progress) => {
+        let gridHtml = "";
+        for (let i = 0; i <= 4; i++) {
+          const val = snap.minKg + ((snap.maxKg - snap.minKg) * (i / 4));
+          const y = padT + h - ((i / 4) * h);
+          gridHtml += `<line x1="${padL}" y1="${y}" x2="${360 - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" />`;
+          gridHtml += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="currentColor" opacity="0.65">${val.toFixed(1).replace(".0", "")}kg</text>`;
+        }
+
+        const targetLine = `<line x1="${snap.tX1}" y1="${snap.tY1}" x2="${snap.tX2}" y2="${snap.tY2}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4" />`;
+
+        let actualPath = "";
+        let dotsHtml = "";
+        snap.points.forEach((pt, idx) => {
+          actualPath += (idx === 0 ? `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}` : ` L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
+          const r = (4 * Math.min(1, progress * 1.25)).toFixed(2);
+          dotsHtml += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="#10b981" stroke="#000000" stroke-width="1.5" />`;
+        });
+
+        const actualLine = snap.points.length > 1
+          ? `<path d="${actualPath}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`
+          : "";
+
+        svg.innerHTML = `
+          ${gridHtml}
+          ${targetLine}
+          ${actualLine}
+          ${dotsHtml}
+          <text x="${padL}" y="182" font-size="9" fill="currentColor" opacity="0.65">${snap.startLabel}</text>
+          <text x="${360 - padR}" y="182" text-anchor="end" font-size="9" fill="currentColor" opacity="0.65">${snap.endLabel}</text>
+        `;
+      };
+
+      if (chartAnimFrame) {
+        cancelAnimationFrame(chartAnimFrame);
+        chartAnimFrame = null;
+      }
+
+      if (!animate || !prevChartSnapshot) {
+        drawFrame(nextSnapshot, 1);
+        prevChartSnapshot = nextSnapshot;
+        return;
+      }
+
+      const from = prevChartSnapshot;
+      const duration = 380;
+      const startTime = performance.now();
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+      const step = (now) => {
+        const rawT = Math.min(1, (now - startTime) / duration);
+        const e = easeOutCubic(rawT);
+
+        const maxLen = Math.max(from.points.length, nextSnapshot.points.length);
+        const interpPoints = [];
+        for (let i = 0; i < maxLen; i++) {
+          const pA = from.points[Math.min(i, from.points.length - 1)] || nextSnapshot.points[i];
+          const pB = nextSnapshot.points[Math.min(i, nextSnapshot.points.length - 1)] || from.points[i];
+          if (pA && pB) {
+            interpPoints.push({
+              x: pA.x + (pB.x - pA.x) * e,
+              y: pA.y + (pB.y - pA.y) * e
+            });
+          }
+        }
+
+        const interpSnap = {
+          minKg: from.minKg + (nextSnapshot.minKg - from.minKg) * e,
+          maxKg: from.maxKg + (nextSnapshot.maxKg - from.maxKg) * e,
+          tX1: from.tX1 + (nextSnapshot.tX1 - from.tX1) * e,
+          tY1: from.tY1 + (nextSnapshot.tY1 - from.tY1) * e,
+          tX2: from.tX2 + (nextSnapshot.tX2 - from.tX2) * e,
+          tY2: from.tY2 + (nextSnapshot.tY2 - from.tY2) * e,
+          points: rawT < 1 ? interpPoints : nextSnapshot.points,
+          startLabel: nextSnapshot.startLabel,
+          endLabel: nextSnapshot.endLabel
+        };
+
+        drawFrame(interpSnap, rawT);
+
+        if (rawT < 1) {
+          chartAnimFrame = requestAnimationFrame(step);
+        } else {
+          prevChartSnapshot = nextSnapshot;
+          chartAnimFrame = null;
+        }
+      };
+
+      chartAnimFrame = requestAnimationFrame(step);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function formatShortDate(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      return d.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function renderRecipes() {
+      const container = document.getElementById("recipes-container");
+      container.innerHTML = state.recipes.map(r => `
+        <div class="bg-white dark:bg-neutral-950 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-neutral-800 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">${r.tag}</span>
+              <h3 class="text-sm font-bold mt-1.5">${r.title}</h3>
+            </div>
+            <button type="button" onclick="quickLogMeal('${r.title.replace(/'/g, "\\'")}', ${r.kcal}, ${r.pro}, ${r.carb}, ${r.fat}, ${r.sugar || 4}, ${r.dairy})" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs whitespace-nowrap transition cursor-pointer">
+              + Foodlog
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-neutral-300 bg-slate-50 dark:bg-black border border-transparent dark:border-neutral-800 px-3 py-1.5 rounded-xl">
+            <span>🔥 ${r.kcal} kcal</span> ·
+            <span class="text-emerald-700 dark:text-emerald-400">💪 ${r.pro}g eiwit</span> ·
+            <span>🌾 ${r.carb}g khd (${r.sugar || 4}g suiker)</span> ·
+            <span>🥑 ${r.fat}g vet</span>
+          </div>
+          <details class="text-xs text-slate-600 dark:text-neutral-300">
+            <summary class="cursor-pointer font-semibold text-emerald-700 dark:text-emerald-400">Bekijk ingrediënten & bereiding</summary>
+            <ul class="list-disc pl-4 mt-2 space-y-1">
+              ${r.ingredients.map(i => `<li>${i}</li>`).join("")}
+            </ul>
+            <p class="mt-2 leading-relaxed">${r.steps}</p>
+          </details>
+        </div>
+      `).join("");
+    }
+
+    function renderShopping() {
+      const container = document.getElementById("shopping-list-container");
+      let total = 0;
+      container.innerHTML = state.shopping.map((item, idx) => {
+        total += item.price;
+        return `
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-100 dark:border-neutral-800 cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleShopItem(${idx})" class="w-4 h-4 accent-emerald-600 rounded" />
+              <span class="text-xs ${item.checked ? "line-through text-slate-400 dark:text-neutral-600" : "font-medium"}">${item.name}</span>
+            </div>
+            <span class="text-xs font-bold text-slate-600 dark:text-neutral-300 whitespace-nowrap ml-2">€ ${item.price.toFixed(2).replace(".", ",")}</span>
+          </label>
+        `;
+      }).join("");
+      document.getElementById("shop-total-badge").textContent = `€ ${total.toFixed(2).replace(".", ",")}`;
+    }
+
+    function toggleShopItem(idx) {
+      state.shopping[idx].checked = !state.shopping[idx].checked;
+      saveState();
+      renderShopping();
+    }
+
+    function renderSport() {
+      const walkCount = state.walks.filter(Boolean).length;
+      document.getElementById("walk-counter-badge").textContent = `${walkCount} / 5`;
+
+      const labels = ["W1", "W2", "W3", "W4", "W5"];
+      document.getElementById("walk-days-grid").innerHTML = state.walks.map((done, idx) => `
+        <button type="button" onclick="toggleWalkSlot(${idx})" class="py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
+          done
+            ? "bg-emerald-700 text-white border-emerald-600"
+            : "bg-slate-50 dark:bg-black text-slate-600 dark:text-neutral-300 border-slate-200 dark:border-neutral-800"
+        }">
+          ${done ? "✓ " : ""}${labels[idx]}
+        </button>
+      `).join("");
+
+      document.getElementById("chk-sport-reminder").checked = Boolean(state.reminders.sport);
+
+      const sessEl = document.getElementById("sport-sessions-list");
+      if (state.sessions.length === 0) {
+        sessEl.innerHTML = `<p class="text-slate-400 dark:text-neutral-500 italic py-2">Nog geen wandelingen of trainingen gelogd.</p>`;
+      } else {
+        sessEl.innerHTML = state.sessions.map(s => `
+          <div class="py-2 flex items-center justify-between">
+            <div>
+              <div class="font-bold">${s.type} · ${s.mins} min</div>
+              <div class="text-[11px] text-slate-500 dark:text-neutral-400">${s.date}${s.note ? ` · ${s.note}` : ""}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderMacroWarnings(eaten, targets) {
+      const banner = document.getElementById("macro-warning-banner");
+      const titleEl = document.getElementById("macro-warning-title");
+      const listEl = document.getElementById("macro-warning-list");
+      const warnings = [];
+      let isCritical = false;
+
+      if (eaten.sugar > targets.sugar) {
+        isCritical = true;
+        warnings.push(`<strong>Suikerlimiet overschreden (${eaten.sugar.toFixed(1)}g / ${targets.sugar}g):</strong> Hoog risico op bloedsuikerpiek bij diabetes type 2. Maak een wandeling van 15-20 min om je bloedsuiker te verlagen!`);
+      } else if (eaten.sugar >= targets.sugar * 0.85) {
+        warnings.push(`<strong>Bijna aan je suikerlimiet (${eaten.sugar.toFixed(1)}g / ${targets.sugar}g):</strong> Vermijd vandaag snelle koolhydraten of zoete dranken.`);
+      }
+
+      if (eaten.carb > targets.carb) {
+        isCritical = true;
+        warnings.push(`<strong>Te veel koolhydraten (${Math.round(eaten.carb)}g / ${targets.carb}g):</strong> Kies bij je volgende eetmoment uitsluitend voor eiwitten en groene groenten.`);
+      }
+
+      if (eaten.kcal > targets.kcal) {
+        isCritical = true;
+        warnings.push(`<strong>Caloriebudget overschreden (${Math.round(eaten.kcal)} / ${targets.kcal} kcal):</strong> Je zit boven je dagdoel voor gewichtsverlies.`);
+      }
+
+      if (eaten.fat > targets.fat) {
+        isCritical = true;
+        warnings.push(`<strong>Vetlimiet overschreden (${Math.round(eaten.fat)}g / ${targets.fat}g):</strong> Let op verzadigde vetten in verband met je cholesterol.`);
+      }
+
+      if (warnings.length === 0) {
+        banner.classList.add("hidden");
+      } else {
+        banner.classList.remove("hidden");
+        if (isCritical) {
+          banner.className = "rounded-2xl p-4 shadow-md border bg-rose-50 dark:bg-rose-950/60 border-rose-400 dark:border-rose-700 text-rose-950 dark:text-rose-100 transition-all";
+          titleEl.textContent = "🚨 Waarschuwing: Limiet Overschreden (Diabetes T2 / Macro's)";
+        } else {
+          banner.className = "rounded-2xl p-4 shadow-md border bg-amber-50 dark:bg-amber-950/50 border-amber-400 dark:border-amber-700 text-amber-950 dark:text-amber-100 transition-all";
+          titleEl.textContent = "⚠️ Let op: Je nadert je daglimiet";
+        }
+        listEl.innerHTML = warnings.map(w => `<li>${w}</li>`).join("");
+      }
+
+      const highlightCard = (cardId, isOver, defaultDarkBorder) => {
+        const el = document.getElementById(cardId);
+        if (!el) return;
+        if (isOver) {
+          el.classList.add("border-rose-500", "dark:border-rose-500", "bg-rose-50/90", "dark:bg-rose-950/30");
+          el.classList.remove(defaultDarkBorder);
+        } else {
+          el.classList.remove("border-rose-500", "dark:border-rose-500", "bg-rose-50/90", "dark:bg-rose-950/30");
+          el.classList.add(defaultDarkBorder);
+        }
+      };
+
+      highlightCard("card-cal", eaten.kcal > targets.kcal, "dark:border-neutral-800");
+      highlightCard("card-sugar", eaten.sugar > targets.sugar, "dark:border-neutral-800");
+      highlightCard("card-carb", eaten.carb > targets.carb, "dark:border-neutral-800");
+      highlightCard("card-fat", eaten.fat > targets.fat, "dark:border-neutral-800");
+    }
+
+    function renderAll() {
+      applyTheme();
+      const p = state.profile;
+      const calc = calculateDynamicTargets();
+      const activeTargets = state.isFasting ? calc.fasting : calc.normal;
+
+      document.getElementById("header-subtitle").textContent =
+        `${calc.latestW.toFixed(1).replace(".", ",")} kg → ${p.targetWeight.toFixed(1).replace(".", ",")} kg (${formatShortDate(p.targetDate)})`;
+
+      document.getElementById("daymode-icon").textContent = state.isFasting ? "🌙" : "☀️";
+      document.getElementById("daymode-label").textContent = state.isFasting ? "Vastendag" : "Normaal";
+      document.getElementById("fasting-banner").classList.toggle("hidden", !state.isFasting);
+      document.getElementById("display-fajr").textContent = state.prayerTimes.fajr;
+      document.getElementById("display-maghrib").textContent = state.prayerTimes.maghrib;
+
+      document.getElementById("dash-current-weight").textContent = `${calc.latestW.toFixed(1).replace(".", ",")} kg`;
+      document.getElementById("dash-target-badge").textContent = `Doel: ${p.targetWeight.toFixed(1).replace(".", ",")} kg`;
+      document.getElementById("dash-start-label").textContent = `Start: ${p.startWeight.toFixed(1).replace(".", ",")} kg (${p.startBf}%)`;
+      document.getElementById("dash-end-label").textContent = `${p.targetWeight.toFixed(1).replace(".", ",")} kg (${p.targetBf}%)`;
+
+      const totalDelta = p.startWeight - p.targetWeight;
+      const lostSoFar = p.startWeight - calc.latestW;
+      const pct = totalDelta > 0 ? Math.max(0, Math.min(100, Math.round((lostSoFar / totalDelta) * 100))) : 100;
+      document.getElementById("dash-pct-label").textContent = `${pct}% behaald`;
+      document.getElementById("dash-progress-bar").style.width = `${pct}%`;
+      document.getElementById("dash-pace-info").textContent =
+        `BMI nu: ${calc.bmi.toFixed(1).replace(".", ",")} · Richtlijn: -${calc.weeklyLoss.replace(".", ",")} kg/week · ${calc.kgToLose.replace(".", ",")} kg te gaan`;
+
+      document.getElementById("bmi-current-value").textContent = calc.bmi.toFixed(1).replace(".", ",");
+      document.getElementById("bmi-category-badge").textContent = getBMICategory(calc.bmi);
+      document.getElementById("bmi-target-kg-label").textContent = `${p.targetWeight.toFixed(1).replace(".", ",")} kg`;
+      document.getElementById("bmi-target-value").textContent = calc.targetBmi.toFixed(1).replace(".", ",");
+      document.getElementById("bmi-explanation").textContent =
+        `Berekend met lengte ${p.heightCm} cm en huidig gewicht ${calc.latestW.toFixed(1).replace(".", ",")} kg. Streef-BMI bij doel: ${calc.targetBmi.toFixed(1).replace(".", ",")}.`;
+
+      document.getElementById("goal-card-startdate").textContent = formatShortDate(p.startDate);
+      document.getElementById("goal-card-start").textContent = `${p.startWeight.toFixed(1).replace(".", ",")} kg · ${p.startBf}% vet`;
+      document.getElementById("goal-card-start-bmi").textContent = `Start-BMI: ${calc.startBmi.toFixed(1).replace(".", ",")}`;
+      document.getElementById("goal-card-enddate").textContent = formatShortDate(p.targetDate);
+      document.getElementById("goal-card-target").textContent = `${p.targetWeight.toFixed(1).replace(".", ",")} kg · ${p.targetBf}% vet`;
+      document.getElementById("goal-card-target-bmi").textContent = `Doel-BMI: ${calc.targetBmi.toFixed(1).replace(".", ",")}`;
+
+      document.getElementById("chart-recomp-note").innerHTML =
+        `📊 <strong>Lichaamssamenstelling:</strong> Geschatte vetvrije massa ~${calc.ffm.replace(".", ",")} kg (${p.workoutsPerWeek}x/wk krachttraining + 5x/wk wandelen voor spierbehoud).`;
+
+      const eaten = getTodayTotals();
+      renderMacroWarnings(eaten, activeTargets);
+
+      document.getElementById("cal-eaten").textContent = Math.round(eaten.kcal);
+      document.getElementById("cal-target").textContent = activeTargets.kcal;
+      document.getElementById("cal-bar").style.width = `${Math.min(100, (eaten.kcal / activeTargets.kcal) * 100)}%`;
+      document.getElementById("cal-bar").className = `h-full rounded-full transition-all duration-300 ${eaten.kcal > activeTargets.kcal ? "bg-rose-500" : "bg-emerald-600"}`;
+
+      const rem = activeTargets.kcal - Math.round(eaten.kcal);
+      document.getElementById("cal-remaining").textContent = rem >= 0 ? `Nog ${rem.toLocaleString("nl-NL")} kcal over` : `⚠️ ${Math.abs(rem).toLocaleString("nl-NL")} kcal boven limiet`;
+      document.getElementById("week-avg-cal").textContent = `Weekgemiddelde doel: ~${calc.avgDailyKcal.toLocaleString("nl-NL")} kcal/dag`;
+
+      document.getElementById("pro-eaten").textContent = Math.round(eaten.pro);
+      document.getElementById("pro-target").textContent = activeTargets.pro;
+      document.getElementById("pro-bar").style.width = `${Math.min(100, (eaten.pro / activeTargets.pro) * 100)}%`;
+
+      document.getElementById("sugar-eaten").textContent = eaten.sugar.toFixed(1).replace(".", ",");
+      document.getElementById("sugar-target").textContent = activeTargets.sugar;
+      document.getElementById("sugar-bar").style.width = `${Math.min(100, (eaten.sugar / activeTargets.sugar) * 100)}%`;
+      document.getElementById("sugar-bar").className = `h-full rounded-full transition-all ${eaten.sugar > activeTargets.sugar ? "bg-rose-600" : "bg-rose-500"}`;
+
+      document.getElementById("carb-eaten").textContent = Math.round(eaten.carb);
+      document.getElementById("carb-target").textContent = activeTargets.carb;
+      document.getElementById("carb-bar").style.width = `${Math.min(100, (eaten.carb / activeTargets.carb) * 100)}%`;
+      document.getElementById("carb-bar").className = `h-full rounded-full transition-all ${eaten.carb > activeTargets.carb ? "bg-rose-500" : "bg-amber-500"}`;
+
+      document.getElementById("fat-eaten").textContent = Math.round(eaten.fat);
+      document.getElementById("fat-target").textContent = activeTargets.fat;
+      document.getElementById("fat-bar").style.width = `${Math.min(100, (eaten.fat / activeTargets.fat) * 100)}%`;
+      document.getElementById("fat-bar").className = `h-full rounded-full transition-all ${eaten.fat > activeTargets.fat ? "bg-rose-500" : "bg-sky-500"}`;
+
+      document.getElementById("chk-mino").checked = Boolean(state.meds.mino);
+      document.getElementById("chk-mag").checked = Boolean(state.meds.mag);
+      document.getElementById("chk-vitd").checked = Boolean(state.meds.vitd);
+
+      const listEl = document.getElementById("today-meal-list");
+      if (state.logs.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 dark:text-neutral-500 italic py-2">Nog geen maaltijden gelogd vandaag. Open Foodlog of kies een recept.</p>`;
+      } else {
+        listEl.innerHTML = state.logs.map(l => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-black border border-slate-100 dark:border-neutral-800">
+            <div>
+              <div class="text-xs font-bold">${l.name}</div>
+              <div class="text-[11px] text-slate-500 dark:text-neutral-400">${l.kcal} kcal · ${l.pro}g eiwit · ${l.carb}g khd (${l.sugar || 0}g suiker) · ${l.fat}g vet</div>
+            </div>
+            <button type="button" onclick="removeLog(${l.id})" class="text-xs text-rose-500 hover:text-rose-400 px-2 py-1 cursor-pointer">✕</button>
+          </div>
+        `).join("");
+      }
+
+      const histEl = document.getElementById("weight-history-list");
+      histEl.innerHTML = [...state.weights].reverse().map((w, revIdx) => {
+        const isStart = revIdx === state.weights.length - 1;
+        const entryBmi = calcBMI(w.kg, p.heightCm).toFixed(1).replace(".", ",");
+        return `
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold">${formatShortDate(w.date)} ${isStart ? '<span class="text-[10px] text-emerald-600 dark:text-emerald-400">(Startmeting)</span>' : ''}</div>
+              <div class="text-[11px] text-slate-500 dark:text-neutral-400">BMI: ${entryBmi}${w.bf ? ` · Vet: ${w.bf}%` : ''}${w.waist ? ` · Buik: ${w.waist} cm` : ''}</div>
+            </div>
+            <div class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">${w.kg.toFixed(1).replace(".", ",")} kg</div>
+          </div>
+        `;
+      }).join("");
+
+      renderWeightChart(false);
+      renderSport();
+      renderRecipes();
+      renderShopping();
+      updateTimers();
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      const wDateEl = document.getElementById("w-date");
+      if (wDateEl) wDateEl.value = new Date().toISOString().slice(0, 10);
+      renderAll();
+      setInterval(updateTimers, 1000);
+    });
+  </script>
+</body>
+</html>
